@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Weekly Meal Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #fbf6ee;
+      --panel: rgba(255, 252, 246, 0.92);
+      --panel-solid: #fffaf3;
+      --card: #ffffff;
+      --text: #3b3124;
+      --muted: #7f7467;
+      --line: #e7ddd0;
+      --accent: #f4a430;
+      --accent-deep: #cf861c;
+      --veg: #86b67a;
+      --nonveg: #d98372;
+      --leftover: #f0bf68;
+      --success: #4f9e62;
+      --danger: #cc6555;
+      --soft-green: #edf6ea;
+      --soft-coral: #f8e4df;
+      --soft-amber: #fff3d8;
+      --shadow: 0 18px 50px rgba(94, 72, 37, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #16120d;
+      --panel: rgba(30, 24, 18, 0.92);
+      --panel-solid: #211912;
+      --card: #241c15;
+      --text: #f4eadc;
+      --muted: #c4b39f;
+      --line: #47392c;
+      --accent: #f4a430;
+      --accent-deep: #ffca6b;
+      --veg: #8fc482;
+      --nonveg: #ef8f7f;
+      --leftover: #f1c36f;
+      --soft-green: #1d2b1c;
+      --soft-coral: #37231f;
+      --soft-amber: #392d18;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(244, 164, 48, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(134, 182, 122, 0.16), transparent 24%),
+        linear-gradient(180deg, #fdf8ef 0%, #f8f0e3 100%);
+    }
+
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(circle at top left, rgba(244, 164, 48, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(134, 182, 122, 0.1), transparent 24%),
+        linear-gradient(180deg, #18120d 0%, #0f0c09 100%);
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .app-frame {
+      position: relative;
+      border: 1px solid rgba(231, 221, 208, 0.9);
+      border-radius: 28px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .app-frame::before,
+    .app-frame::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-frame::before {
+      width: 280px;
+      height: 280px;
+      top: -120px;
+      right: -100px;
+      background: rgba(244, 164, 48, 0.16);
+    }
+
+    .app-frame::after {
+      width: 220px;
+      height: 220px;
+      bottom: -110px;
+      left: -70px;
+      background: rgba(134, 182, 122, 0.14);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(231, 221, 208, 0.95);
+      background: rgba(255, 250, 243, 0.94);
+      backdrop-filter: blur(14px);
+    }
+
+    html[data-theme="dark"] .topbar {
+      border-bottom-color: rgba(71, 57, 44, 0.95);
+      background: rgba(27, 21, 16, 0.94);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f6bb5a, #ef8e2f);
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 10px 20px rgba(244, 164, 48, 0.25);
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .primary-btn,
+    .icon-btn,
+    .secondary-btn,
+    .mini-btn,
+    .choice-btn {
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ea8d1f);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 12px 22px rgba(244, 164, 48, 0.28);
+    }
+
+    .primary-btn:hover,
+    .icon-btn:hover,
+    .secondary-btn:hover,
+    .mini-btn:hover,
+    .choice-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled,
+    .icon-btn:disabled,
+    .secondary-btn:disabled,
+    .mini-btn:disabled,
+    .choice-btn:disabled {
+      cursor: wait;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .icon-btn,
+    .secondary-btn {
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      font-weight: 500;
+    }
+
+    .text-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--accent-deep);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .banner,
+    .warning {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .banner.active,
+    .warning.active {
+      display: flex;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, rgba(244, 164, 48, 0.13), rgba(255, 255, 255, 0.85));
+    }
+
+    .warning {
+      background: linear-gradient(135deg, rgba(217, 131, 114, 0.14), rgba(255, 255, 255, 0.9));
+    }
+
+    .hero {
+      display: none;
+      padding: 32px;
+      border: 1px dashed rgba(244, 164, 48, 0.4);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(145deg, rgba(255, 252, 246, 0.95), rgba(250, 241, 228, 0.88)),
+        repeating-linear-gradient(135deg, rgba(244, 164, 48, 0.05) 0 18px, rgba(255, 255, 255, 0) 18px 36px);
+      text-align: center;
+    }
+
+    .hero.active {
+      display: block;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 12px auto 22px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .hero .primary-btn {
+      padding-inline: 20px;
+    }
+
+    .board-wrap {
+      display: none;
+    }
+
+    .board-wrap.active {
+      display: block;
+    }
+
+    .week-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .week-meta h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .week-meta p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .planner-board {
+      overflow: auto;
+      border: 1px solid rgba(231, 221, 208, 0.95);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .planner-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 980px;
+    }
+
+    .planner-table th,
+    .planner-table td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .planner-table th:last-child,
+    .planner-table td:last-child {
+      border-right: none;
+    }
+
+    .planner-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .planner-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 14px;
+      background: rgba(252, 248, 241, 0.98);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .day-cell {
+      width: 140px;
+      min-width: 140px;
+      background: rgba(251, 246, 238, 0.96);
+    }
+
+    .day-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 14px;
+      min-height: 134px;
+    }
+
+    .day-main {
+      display: grid;
+      gap: 8px;
+    }
+
+    .day-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .day-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(244, 164, 48, 0.16);
+      color: #9f620a;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .regen-wrap {
+      display: grid;
+      justify-items: end;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .confirm-box {
+      display: none;
+      width: 168px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fffaf4;
+      box-shadow: 0 10px 24px rgba(73, 53, 23, 0.12);
+    }
+
+    .confirm-box.active {
+      display: grid;
+      gap: 8px;
+    }
+
+    .confirm-box span {
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .choice-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .choice-btn.yes {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .meal-cell {
+      position: relative;
+      min-width: 205px;
+      padding: 14px;
+    }
+
+    .meal-cell.non-veg-highlight {
+      background: linear-gradient(180deg, rgba(248, 228, 223, 0.92), rgba(255, 255, 255, 0.98));
+    }
+
+    .meal-cell.leftover-highlight {
+      background: linear-gradient(180deg, rgba(255, 243, 216, 0.88), rgba(255, 255, 255, 0.98));
+    }
+
+    .meal-card {
+      display: grid;
+      gap: 10px;
+      min-height: 105px;
+      align-content: start;
+    }
+
+    .meal-display {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: text;
+    }
+
+    .meal-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      border-radius: 999px;
+      background: #cfc5b7;
+      box-shadow: 0 0 0 4px rgba(207, 197, 183, 0.16);
+    }
+
+    .meal-dot.veg {
+      background: var(--veg);
+      box-shadow: 0 0 0 4px rgba(134, 182, 122, 0.18);
+    }
+
+    .meal-dot.nonveg {
+      background: var(--nonveg);
+      box-shadow: 0 0 0 4px rgba(217, 131, 114, 0.17);
+    }
+
+    .meal-dot.leftover {
+      background: var(--leftover);
+      box-shadow: 0 0 0 4px rgba(240, 191, 104, 0.18);
+    }
+
+    .meal-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .meal-name {
+      font-size: 0.98rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .meal-placeholder {
+      color: #a59989;
+    }
+
+    .meal-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .meal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 164, 48, 0.55);
+      background: #fffdf9;
+      color: var(--text);
+      outline: none;
+    }
+
+    .feedback-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .feedback-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .feedback-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .flash-positive {
+      animation: flashPositive 0.8s ease;
+    }
+
+    .flash-negative {
+      animation: flashNegative 0.8s ease;
+    }
+
+    @keyframes flashPositive {
+      0% { background: rgba(79, 158, 98, 0.2); }
+      100% { background: inherit; }
+    }
+
+    @keyframes flashNegative {
+      0% { background: rgba(204, 101, 85, 0.18); }
+      100% { background: inherit; }
+    }
+
+    .mobile-days {
+      display: none;
+      gap: 14px;
+    }
+
+    .day-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 25px rgba(87, 63, 28, 0.06);
+      overflow: hidden;
+    }
+
+    .day-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(251, 246, 238, 0.9);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-tag-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .day-card-body {
+      display: grid;
+    }
+
+    .mobile-slot {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mobile-slot:last-child {
+      border-bottom: none;
+    }
+
+    .slot-label {
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      display: grid;
+      gap: 10px;
+      width: min(92vw, 320px);
+    }
+
+    .toast {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(51, 41, 29, 0.94);
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(36, 27, 19, 0.22);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .export-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 1200px;
+      background: #fdf9f2;
+      padding: 30px 34px 24px;
+      color: var(--text);
+    }
+
+    .export-card {
+      background: #fff;
+      border: 1px solid #e9e0d3;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(72, 54, 29, 0.08);
+    }
+
+    .export-header,
+    .export-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+    }
+
+    .export-header h3 {
+      margin: 0;
+      color: var(--accent-deep);
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .export-header span,
+    .export-footer span {
+      color: #7f7467;
+      font-size: 13px;
+    }
+
+    .export-footer {
+      justify-content: flex-end;
+      border-top: 1px solid #e9e0d3;
+      padding-top: 12px;
+      padding-bottom: 14px;
+    }
+
+    .export-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .export-table th,
+    .export-table td {
+      border: 1px solid #e9e0d3;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .export-table th {
+      background: #fcf7ef;
+      color: #7f7467;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .export-day {
+      background: #fcf7ef;
+      font-weight: 700;
+      width: 120px;
+    }
+
+    .export-leftover {
+      background: #fff6e4 !important;
+    }
+
+    .export-nonveg {
+      background: #fae7e1 !important;
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions {
+        align-items: stretch;
+      }
+
+      .actions-row {
+        justify-content: stretch;
+      }
+
+      .primary-btn,
+      .secondary-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 0;
+      }
+
+      .app-frame {
+        border-radius: 0;
+        min-height: 100vh;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .hero {
+        padding: 24px 18px;
+      }
+
+      .planner-board {
+        display: none;
+      }
+
+      .mobile-days {
+        display: grid;
+      }
+
+      .day-label {
+        min-height: auto;
+      }
+
+      .confirm-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="app-frame">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">🍛</div>
+          <div class="brand-copy">
+            <h1>Smart Weekly Meal Planner</h1>
+            <p>A warm weekly kitchen notepad for two.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="actions-row">
+            <button id="generateBtn" class="primary-btn" type="button">Generate Plan</button>
+            <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+            <button id="exportBtn" class="icon-btn" type="button" aria-label="Export image" title="Export image">⤓</button>
+          </div>
+          <button id="useLastWeekBtn" class="text-link" type="button">Start from last week ↗</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="storageWarning" class="warning"></section>
+        <section id="editBanner" class="banner"></section>
+
+        <section id="hero" class="hero active">
+          <h2>Plan your week in one calm view.</h2>
+      <p>Breakfast, lunch, and fresh dinner for every day. Generate a balanced Indian home-style plan instantly in your browser, tweak any cell inline, and keep household favourites in memory.</p>
+          <button id="firstPlanBtn" class="primary-btn" type="button">Generate Your First Plan →</button>
+        </section>
+
+        <section id="boardWrap" class="board-wrap">
+          <div class="week-meta">
+            <div>
+              <h2 id="weekTitle">This Week</h2>
+              <p id="weekSubtitle">Plan Monday to Sunday for a 2-person household.</p>
+            </div>
+            <button id="clearBannerBtn" class="secondary-btn hidden" type="button">Back to fresh plan</button>
+          </div>
+
+          <div class="planner-board">
+            <table class="planner-table">
+              <thead>
+                <tr>
+                  <th class="day-cell">Day</th>
+                  <th>Breakfast</th>
+                  <th>Lunch</th>
+                  <th>Dinner Fresh</th>
+                </tr>
+              </thead>
+              <tbody id="plannerTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="mobileDays" class="mobile-days"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <div id="exportStage" class="export-stage"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      mealHistory: "mealHistory",
+      weeklyPlans: "weeklyPlans",
+      appSettings: "appSettings"
+    };
+
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const DAY_SHORT = {
+      Monday: "Mon",
+      Tuesday: "Tue",
+      Wednesday: "Wed",
+      Thursday: "Thu",
+      Friday: "Fri",
+      Saturday: "Sat",
+      Sunday: "Sun"
+    };
+    const SLOTS = ["Breakfast", "Lunch", "Dinner_Fresh"];
+    const SEED_MEALS = [
+      {"id":"s01","meal_name":"Poha","meal_type":"Breakfast","tags":["light","easy"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s02","meal_name":"Upma","meal_type":"Breakfast","tags":["light","filling"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":3,"last_cooked":null},
+      {"id":"s03","meal_name":"Bread & Butter with Chai","meal_type":"Breakfast","tags":["very quick"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":3,"last_cooked":null},
+      {"id":"s04","meal_name":"Oats Porridge","meal_type":"Breakfast","tags":["healthy","quick"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":3,"last_cooked":null},
+      {"id":"s05","meal_name":"Idli with Sambar","meal_type":"Breakfast","tags":["south indian","light"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s06","meal_name":"Paratha with Curd","meal_type":"Breakfast","tags":["filling","north indian"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s07","meal_name":"Fruit Salad","meal_type":"Breakfast","tags":["healthy","no cook"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":3,"last_cooked":null},
+      {"id":"s08","meal_name":"Besan Chilla","meal_type":"Breakfast","tags":["protein","quick"],"is_quick":true,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s09","meal_name":"Dal Tadka with Rice","meal_type":"Lunch","tags":["classic","simple"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s10","meal_name":"Chole with Roti","meal_type":"Lunch","tags":["protein","north indian"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s11","meal_name":"Rajma Chawal","meal_type":"Lunch","tags":["comfort","filling"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s12","meal_name":"Aloo Gobi with Roti","meal_type":"Lunch","tags":["simple","dry"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s13","meal_name":"Palak Paneer with Rice","meal_type":"Lunch","tags":["protein","creamy"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s14","meal_name":"Jeera Rice with Mixed Veg","meal_type":"Lunch","tags":["light","simple"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":3,"last_cooked":null},
+      {"id":"s15","meal_name":"Sambar Rice","meal_type":"Lunch","tags":["south indian","filling"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s16","meal_name":"Khichdi with Papad","meal_type":"Lunch","tags":["comfort","simple","easy"],"is_quick":false,"is_non_veg":false,"serves_leftover":false,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s17","meal_name":"Paneer Butter Masala with Roti","meal_type":"Dinner_Fresh","tags":["rich","special"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s18","meal_name":"Dal Makhani with Rice","meal_type":"Dinner_Fresh","tags":["rich","slow cooked"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s19","meal_name":"Aloo Matar with Roti","meal_type":"Dinner_Fresh","tags":["simple","dry"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s20","meal_name":"Baingan Bharta with Roti","meal_type":"Dinner_Fresh","tags":["smoky","classic"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s21","meal_name":"Kadhi Pakora with Rice","meal_type":"Dinner_Fresh","tags":["tangy","comfort"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s22","meal_name":"Chicken Curry with Rice","meal_type":"Dinner_Fresh","tags":["non-veg","rich"],"is_quick":false,"is_non_veg":true,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s23","meal_name":"Egg Curry with Roti","meal_type":"Dinner_Fresh","tags":["non-veg","quick protein"],"is_quick":false,"is_non_veg":true,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s24","meal_name":"Chana Masala with Puri","meal_type":"Dinner_Fresh","tags":["festive","filling"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":5,"last_cooked":null},
+      {"id":"s25","meal_name":"Matar Paneer with Roti","meal_type":"Dinner_Fresh","tags":["protein","mild"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null},
+      {"id":"s26","meal_name":"Mixed Dal with Roti","meal_type":"Dinner_Fresh","tags":["simple","healthy"],"is_quick":false,"is_non_veg":false,"serves_leftover":true,"frequency":0,"rating":4,"last_cooked":null}
+    ];
+
+    const DOM = {
+      generateBtn: document.getElementById("generateBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      useLastWeekBtn: document.getElementById("useLastWeekBtn"),
+      firstPlanBtn: document.getElementById("firstPlanBtn"),
+      themeBtn: document.getElementById("themeBtn"),
+      boardWrap: document.getElementById("boardWrap"),
+      hero: document.getElementById("hero"),
+      plannerTableBody: document.getElementById("plannerTableBody"),
+      mobileDays: document.getElementById("mobileDays"),
+      toastStack: document.getElementById("toastStack"),
+      weekTitle: document.getElementById("weekTitle"),
+      weekSubtitle: document.getElementById("weekSubtitle"),
+      editBanner: document.getElementById("editBanner"),
+      clearBannerBtn: document.getElementById("clearBannerBtn"),
+      storageWarning: document.getElementById("storageWarning"),
+      exportStage: document.getElementById("exportStage")
+    };
+
+    const state = {
+      mealHistory: [],
+      weeklyPlans: [],
+      appSettings: { onboarded: false, lastVisit: null, theme: "light" },
+      currentPlan: createEmptyPlan(),
+      currentPlanMeta: null,
+      editingCell: null,
+      loading: false,
+      editingLastWeek: false,
+      storageAvailable: true
+    };
+
+    function createEmptyPlan() {
+      return DAYS.reduce((acc, day) => {
+        acc[day] = { Breakfast: "", Lunch: "", Dinner_Fresh: "" };
+        return acc;
+      }, {});
+    }
+
+    function makeWeekPlanRecord(plan, nonVegDay, leftoverLinks) {
+      return {
+        id: createId(),
+        week_start: getCurrentWeekMonday().toISOString(),
+        plan,
+        non_veg_day: nonVegDay || "",
+        leftover_links: leftoverLinks || [],
+        created_at: new Date().toISOString()
+      };
+    }
+
+    function createId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "id-" + Math.random().toString(36).slice(2, 11);
+    }
+
+    function storageGet(key, fallback) {
+      if (!state.storageAvailable) return fallback;
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        flagStorageUnavailable();
+        return fallback;
+      }
+    }
+
+    function storageSet(key, value) {
+      if (!state.storageAvailable) return false;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        flagStorageUnavailable();
+        return false;
+      }
+    }
+
+    function flagStorageUnavailable() {
+      state.storageAvailable = false;
+      DOM.storageWarning.classList.add("active");
+      DOM.storageWarning.textContent = "Local storage is unavailable in this browser context. Plans will not be saved between visits.";
+    }
+
+    function init() {
+      state.storageAvailable = testStorageAvailability();
+      if (!state.storageAvailable) {
+        flagStorageUnavailable();
+      }
+
+      const existingMeals = storageGet(STORAGE_KEYS.mealHistory, null);
+      state.mealHistory = Array.isArray(existingMeals) && existingMeals.length
+        ? existingMeals
+        : cloneSeedMeals();
+      if (!existingMeals || !existingMeals.length) {
+        storageSet(STORAGE_KEYS.mealHistory, state.mealHistory);
+      }
+
+      state.weeklyPlans = storageGet(STORAGE_KEYS.weeklyPlans, []);
+      state.appSettings = storageGet(STORAGE_KEYS.appSettings, { onboarded: false, lastVisit: null, theme: "light" });
+      state.appSettings.lastVisit = new Date().toISOString();
+      state.appSettings.theme = state.appSettings.theme || "light";
+      applyTheme(state.appSettings.theme);
+      storageSet(STORAGE_KEYS.appSettings, state.appSettings);
+
+      const latestPlan = state.weeklyPlans[0];
+      if (latestPlan && latestPlan.plan) {
+        state.currentPlan = latestPlan.plan;
+        state.currentPlanMeta = latestPlan;
+      }
+
+      bindEvents();
+      render();
+    }
+
+    function testStorageAvailability() {
+      try {
+        localStorage.setItem("__meal_planner_test__", "1");
+        localStorage.removeItem("__meal_planner_test__");
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function bindEvents() {
+      DOM.generateBtn.addEventListener("click", () => generateWeeklyPlan());
+      DOM.firstPlanBtn.addEventListener("click", () => generateWeeklyPlan());
+      DOM.exportBtn.addEventListener("click", exportPlanImage);
+      DOM.themeBtn.addEventListener("click", toggleTheme);
+      DOM.useLastWeekBtn.addEventListener("click", startFromLastWeek);
+      DOM.clearBannerBtn.addEventListener("click", clearLastWeekMode);
+    }
+
+    function render() {
+      const hasPlanContent = hasAnyPlanContent(state.currentPlan);
+      DOM.hero.classList.toggle("active", !hasPlanContent);
+      DOM.boardWrap.classList.toggle("active", hasPlanContent);
+      DOM.clearBannerBtn.classList.toggle("hidden", !state.editingLastWeek);
+      renderBanner();
+      renderWeekMeta();
+      renderDesktopTable();
+      renderMobileCards();
+      syncLoadingState();
+      syncThemeButton();
+    }
+
+    function renderBanner() {
+      if (state.editingLastWeek) {
+        DOM.editBanner.classList.add("active");
+        DOM.editBanner.textContent = "Editing last week's plan — click Generate to refresh with AI";
+      } else {
+        DOM.editBanner.classList.remove("active");
+        DOM.editBanner.textContent = "";
+      }
+    }
+
+    function renderWeekMeta() {
+      const monday = getCurrentWeekMonday();
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      DOM.weekTitle.textContent = "Weekly Meal Plan";
+      DOM.weekSubtitle.textContent = `${formatShortDate(monday)} – ${formatShortDate(sunday)} · ${state.currentPlanMeta?.non_veg_day ? "Non-veg day: " + state.currentPlanMeta.non_veg_day : "Vegetarian by default until generated"}`;
+    }
+
+    function renderDesktopTable() {
+      DOM.plannerTableBody.innerHTML = DAYS.map((day) => renderDesktopRow(day)).join("");
+      attachInteractiveHandlers(DOM.plannerTableBody);
+    }
+
+    function renderDesktopRow(day) {
+      const dayPlan = state.currentPlan[day];
+      const nonVegTag = state.currentPlanMeta?.non_veg_day === day ? '<span class="tag">🍗 Non-veg</span>' : "";
+      const confirmId = `confirm-${day}`;
+      return `
+        <tr data-day="${day}">
+          <td class="day-cell">
+            <div class="day-label">
+              <div class="day-main">
+                <div class="day-name">${DAY_SHORT[day]}</div>
+                <div class="day-sub">${day}</div>
+                ${nonVegTag}
+              </div>
+              <div class="regen-wrap">
+                <button class="mini-btn regen-trigger" type="button" data-day="${day}" aria-label="Regenerate ${day}" title="Regenerate ${day}">↺</button>
+                <div class="confirm-box" id="${confirmId}">
+                  <span>Regenerate ${day}?</span>
+                  <div class="confirm-actions">
+                    <button class="choice-btn" type="button" data-cancel-regenerate="${day}">Cancel</button>
+                    <button class="choice-btn yes" type="button" data-confirm-regenerate="${day}">Yes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+          ${SLOTS.map((slot) => renderMealCell(day, slot, dayPlan[slot], false)).join("")}
+        </tr>
+      `;
+    }
+
+    function renderMobileCards() {
+      DOM.mobileDays.innerHTML = DAYS.map((day) => {
+        const dayPlan = state.currentPlan[day];
+        const nonVegTag = state.currentPlanMeta?.non_veg_day === day ? '<span class="tag">🍗 Non-veg</span>' : "";
+        return `
+          <article class="day-card" data-day="${day}">
+            <div class="day-card-head">
+              <div>
+                <div class="day-name">${day}</div>
+                <div class="card-tag-line">${nonVegTag}</div>
+              </div>
+              <div class="regen-wrap">
+                <button class="mini-btn regen-trigger" type="button" data-day="${day}" aria-label="Regenerate ${day}" title="Regenerate ${day}">↺</button>
+                <div class="confirm-box" id="mobile-confirm-${day}">
+                  <span>Regenerate ${day}?</span>
+                  <div class="confirm-actions">
+                    <button class="choice-btn" type="button" data-cancel-regenerate="${day}">Cancel</button>
+                    <button class="choice-btn yes" type="button" data-confirm-regenerate="${day}">Yes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="day-card-body">
+              ${SLOTS.map((slot) => `
+                <div class="mobile-slot ${getSlotHighlightClass(day, slot)}">
+                  <div class="slot-label">${slot.replace("_", " ")}</div>
+                  ${renderMealCell(day, slot, dayPlan[slot], true)}
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+      attachInteractiveHandlers(DOM.mobileDays);
+    }
+
+    function renderMealCell(day, slot, mealName, mobile) {
+      const meal = findMealByName(mealName);
+      const classes = ["meal-cell", getSlotHighlightClass(day, slot)].filter(Boolean).join(" ");
+      const isEditing = state.editingCell && state.editingCell.day === day && state.editingCell.slot === slot;
+      const input = isEditing
+        ? `<input class="meal-input" data-inline-input="${day}|${slot}" value="${escapeHtml(mealName)}" />`
+        : `
+          <div class="meal-display" data-edit-cell="${day}|${slot}">
+            <span class="meal-dot ${resolveDotClass(slot, mealName, meal)}"></span>
+            <div class="meal-copy">
+              <div class="meal-name ${mealName ? "" : "meal-placeholder"}">${mealName ? escapeHtml(mealName) : "tap to add"}</div>
+            </div>
+          </div>
+        `;
+      const feedback = mealName
+        ? `
+          <div class="feedback-row">
+            <button class="feedback-btn" type="button" data-feedback="${day}|${slot}|up" aria-label="Like ${mealName}">👍</button>
+            <button class="feedback-btn" type="button" data-feedback="${day}|${slot}|down" aria-label="Dislike ${mealName}">👎</button>
+          </div>
+        `
+        : "";
+      const inner = `
+        <div class="meal-card" data-cell="${day}|${slot}">
+          ${input}
+          ${feedback}
+        </div>
+      `;
+      return mobile ? inner : `<td class="${classes}">${inner}</td>`;
+    }
+
+    function attachInteractiveHandlers(container) {
+      container.querySelectorAll("[data-edit-cell]").forEach((node) => {
+        node.addEventListener("click", () => {
+          const [day, slot] = node.dataset.editCell.split("|");
+          state.editingCell = { day, slot };
+          render();
+          requestAnimationFrame(() => {
+            const input = document.querySelector(`[data-inline-input="${day}|${slot}"]`);
+            if (input) {
+              input.focus();
+              input.select();
+            }
+          });
+        });
+      });
+
+      container.querySelectorAll("[data-inline-input]").forEach((input) => {
+        const [day, slot] = input.dataset.inlineInput.split("|");
+        input.addEventListener("blur", () => saveInlineEdit(day, slot, input.value.trim()));
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            input.blur();
+          } else if (event.key === "Escape") {
+            state.editingCell = null;
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll(".regen-trigger").forEach((button) => {
+        button.addEventListener("click", () => toggleRegeneratePrompt(button.dataset.day, true));
+      });
+
+      container.querySelectorAll("[data-cancel-regenerate]").forEach((button) => {
+        button.addEventListener("click", () => toggleRegeneratePrompt(button.dataset.cancelRegenerate, false));
+      });
+
+      container.querySelectorAll("[data-confirm-regenerate]").forEach((button) => {
+        button.addEventListener("click", () => regenerateDay(button.dataset.confirmRegenerate));
+      });
+
+      container.querySelectorAll("[data-feedback]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const [day, slot, direction] = button.dataset.feedback.split("|");
+          applyFeedback(day, slot, direction, button.closest(".meal-cell, .mobile-slot"));
+        });
+      });
+    }
+
+    function toggleRegeneratePrompt(day, show) {
+      document.querySelectorAll(`#confirm-${day}, #mobile-confirm-${day}`).forEach((box) => {
+        box.classList.toggle("active", show);
+      });
+    }
+
+    function saveInlineEdit(day, slot, mealName) {
+      state.editingCell = null;
+      state.currentPlan[day][slot] = mealName;
+      syncPlanMetadata();
+      persistCurrentPlan();
+      ensureMealExists(mealName, slot, day);
+      render();
+    }
+
+    function applyFeedback(day, slot, direction, cellNode) {
+      const mealName = state.currentPlan[day][slot];
+      if (!mealName) return;
+      const meal = findMealByName(mealName);
+      if (!meal) {
+        showToast("Feedback is saved only for meals in your history.");
+        return;
+      }
+      meal.frequency = Math.max(0, meal.frequency + (direction === "up" ? 1 : -1));
+      meal.rating = clamp(meal.rating + (direction === "up" ? 0.5 : -0.5), 1, 5);
+      saveMealHistory();
+      if (cellNode) {
+        cellNode.classList.remove("flash-positive", "flash-negative");
+        void cellNode.offsetWidth;
+        cellNode.classList.add(direction === "up" ? "flash-positive" : "flash-negative");
+        window.setTimeout(() => {
+          cellNode.classList.remove("flash-positive", "flash-negative");
+        }, 900);
+      }
+      showToast(`${direction === "up" ? "Saved like for" : "Saved dislike for"} ${mealName}.`);
+    }
+
+    async function generateWeeklyPlan() {
+      if (state.loading) return;
+      state.loading = true;
+      syncLoadingState();
+      try {
+        const lastWeekPlan = state.weeklyPlans[0]?.plan || null;
+        const parsed = generatePlanLocally(state.mealHistory, lastWeekPlan);
+        applyGeneratedPlan(parsed);
+        state.editingLastWeek = false;
+        render();
+        showToast("Weekly plan refreshed.");
+      } catch (error) {
+        showToast("Couldn't generate the plan. Try again.");
+      } finally {
+        state.loading = false;
+        syncLoadingState();
+      }
+    }
+
+    async function regenerateDay(day) {
+      if (state.loading) return;
+      state.loading = true;
+      syncLoadingState();
+      toggleRegeneratePrompt(day, false);
+      try {
+        const parsed = regenerateDayLocally(day, state.currentPlan, state.mealHistory, state.weeklyPlans[0]?.plan || null);
+        state.currentPlan[day] = {
+          Breakfast: parsed.Breakfast || "",
+          Lunch: parsed.Lunch || "",
+          Dinner_Fresh: parsed.Dinner_Fresh || ""
+        };
+        ensurePlanMealsExist(state.currentPlan);
+        syncPlanMetadata();
+        persistCurrentPlan();
+        render();
+        showToast(`${day} refreshed.`);
+      } catch (error) {
+        showToast("Couldn't generate the plan. Try again.");
+      } finally {
+        state.loading = false;
+        syncLoadingState();
+      }
+    }
+
+    function buildPrompt(mealHistory, lastWeekPlan) {
+      return `You are a practical Indian household meal planner for 2 people.
+
+Generate a 7-day meal plan: Monday to Sunday.
+Each day has 3 slots: Breakfast, Lunch, Dinner_Fresh.
+
+MEAL LIBRARY (use this as your primary source):
+${JSON.stringify(mealHistory, null, 2)}
+
+LAST WEEK'S PLAN (avoid repeating meals used in the past 3 days):
+${lastWeekPlan ? JSON.stringify(lastWeekPlan, null, 2) : "none"}
+
+RULES — follow all strictly:
+
+BREAKFAST
+- Only assign meals where is_quick = true
+- Never assign Lunch or Dinner_Fresh meals to Breakfast slots
+- Vary across the week — no breakfast repeated more than twice
+
+LUNCH
+- Assign meals where meal_type = "Lunch"
+- Avoid roti-heavy lunches on days that also have roti for dinner
+- No lunch repeated more than twice in the week
+
+DINNER_FRESH
+- Assign meals where meal_type = "Dinner_Fresh"
+- These are freshly cooked each evening
+- No dinner repeated in the same week
+
+NON-VEG
+- Exactly ONE day must be non-veg: either Saturday OR Sunday, not both
+- Only assign meals where is_non_veg = true on that day's Dinner_Fresh slot
+- All other days must be fully vegetarian
+
+VARIETY
+- Do not repeat any meal that appears in last week's plan within the first 3 days of this week
+- Do not repeat any meal within the current week's plan across the same slot type
+- Avoid consecutive roti-based meals across Lunch and Dinner_Fresh on the same day
+
+MEAL SELECTION PRIORITY
+1. Prefer meals with higher rating (descending)
+2. Prefer meals with higher frequency (they are household favorites)
+3. Avoid meals where last_cooked is within the past 7 days
+4. Maximum 3 out of 21 generatable slots (Breakfast × 7 + Lunch × 7 + Dinner_Fresh × 7) may be newly invented meals.
+5. Any newly invented meal must be a simple, realistic Indian home-style dish
+
+PLANNING SEQUENCE
+Step 1: Identify the non-veg day (Saturday or Sunday — pick whichever has fewer recent non-veg meals, default Saturday)
+Step 2: Assign all 7 Dinner_Fresh slots (non-veg day gets a non-veg meal)
+Step 3: Assign all 7 Lunch slots
+Step 4: Assign all 7 Breakfast slots (only is_quick = true meals)
+Step 5: Validate all constraints — fix any violations before outputting
+
+OUTPUT — return ONLY valid JSON, no preamble, no markdown fences:
+
+{
+  "week_plan": {
+    "Monday":    { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Tuesday":   { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Wednesday": { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Thursday":  { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Friday":    { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Saturday":  { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" },
+    "Sunday":    { "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" }
+  },
+  "non_veg_day": "Saturday",
+  "leftover_links": [],
+  "new_meals_added": [],
+  "reasoning_summary": "One sentence summary of key decisions made"
+}`;
+    }
+
+    function buildDayRegenerationPrompt(day, fullWeekPlan, mealHistory) {
+      return `Regenerate ONLY ${day}'s meals.
+Existing plan context: ${JSON.stringify(fullWeekPlan, null, 2)}
+Meal history: ${JSON.stringify(mealHistory, null, 2)}
+Apply all the same rules. Do not change any other day.
+Return ONLY JSON for the single day:
+{ "Breakfast": "", "Lunch": "", "Dinner_Fresh": "" }`;
+    }
+
+    function applyGeneratedPlan(payload) {
+      state.currentPlan = normalizePlan(payload.week_plan);
+      state.currentPlanMeta = makeWeekPlanRecord(state.currentPlan, payload.non_veg_day || "", payload.leftover_links || deriveLeftoverLinks(state.currentPlan));
+      ensurePlanMealsExist(state.currentPlan, payload.new_meals_added || []);
+      updateMealHistoryFromPlan(state.currentPlan);
+      state.appSettings.onboarded = true;
+      storageSet(STORAGE_KEYS.appSettings, state.appSettings);
+      state.weeklyPlans = [state.currentPlanMeta, ...state.weeklyPlans.filter((plan) => plan.id !== state.currentPlanMeta.id)].slice(0, 4);
+      storageSet(STORAGE_KEYS.weeklyPlans, state.weeklyPlans);
+    }
+
+    function normalizePlan(plan) {
+      const safePlan = createEmptyPlan();
+      DAYS.forEach((day) => {
+        SLOTS.forEach((slot) => {
+          safePlan[day][slot] = plan?.[day]?.[slot] || "";
+        });
+      });
+      return safePlan;
+    }
+
+    function persistCurrentPlan() {
+      const record = makeWeekPlanRecord(
+        normalizePlan(state.currentPlan),
+        state.currentPlanMeta?.non_veg_day || inferNonVegDay(state.currentPlan),
+        state.currentPlanMeta?.leftover_links || deriveLeftoverLinks(state.currentPlan)
+      );
+      if (state.currentPlanMeta?.id) {
+        record.id = state.currentPlanMeta.id;
+      }
+      if (state.currentPlanMeta?.week_start) {
+        record.week_start = state.currentPlanMeta.week_start;
+      }
+      state.currentPlanMeta = record;
+      state.weeklyPlans = [record, ...state.weeklyPlans.filter((plan) => plan.id !== record.id && plan.week_start !== record.week_start)].slice(0, 4);
+      storageSet(STORAGE_KEYS.weeklyPlans, state.weeklyPlans);
+    }
+
+    function syncPlanMetadata() {
+      const nonVegDay = inferNonVegDay(state.currentPlan);
+      const leftoverLinks = deriveLeftoverLinks(state.currentPlan);
+      state.currentPlanMeta = state.currentPlanMeta || {};
+      state.currentPlanMeta.non_veg_day = nonVegDay;
+      state.currentPlanMeta.leftover_links = leftoverLinks;
+    }
+
+    function deriveLeftoverLinks() {
+      return [];
+    }
+
+    function startFromLastWeek() {
+      const latest = state.weeklyPlans[0];
+      if (!latest?.plan) {
+        showToast("No saved plan yet. Generate one first.");
+        return;
+      }
+      state.currentPlan = normalizePlan(latest.plan);
+      state.currentPlanMeta = latest;
+      state.editingLastWeek = true;
+      render();
+    }
+
+    function clearLastWeekMode() {
+      state.editingLastWeek = false;
+      render();
+    }
+
+    function toggleTheme() {
+      const nextTheme = state.appSettings.theme === "dark" ? "light" : "dark";
+      state.appSettings.theme = nextTheme;
+      applyTheme(nextTheme);
+      storageSet(STORAGE_KEYS.appSettings, state.appSettings);
+      syncThemeButton();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+
+    function syncThemeButton() {
+      if (!DOM.themeBtn) return;
+      const dark = state.appSettings.theme === "dark";
+      DOM.themeBtn.textContent = dark ? "☀" : "🌙";
+      DOM.themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      DOM.themeBtn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+    }
+
+    function syncLoadingState() {
+      const label = state.loading ? "Generating..." : "Generate Plan";
+      DOM.generateBtn.textContent = label;
+      DOM.firstPlanBtn.textContent = state.loading ? "Generating..." : "Generate Your First Plan →";
+      DOM.generateBtn.disabled = state.loading;
+      DOM.firstPlanBtn.disabled = state.loading;
+      DOM.exportBtn.disabled = state.loading;
+    }
+
+    function hasAnyPlanContent(plan) {
+      return DAYS.some((day) => SLOTS.some((slot) => Boolean(plan?.[day]?.[slot])));
+    }
+
+    function findMealByName(mealName) {
+      return state.mealHistory.find((meal) => meal.meal_name.toLowerCase() === String(mealName || "").toLowerCase());
+    }
+
+    function ensurePlanMealsExist(plan, newMeals = []) {
+      DAYS.forEach((day) => {
+        SLOTS.forEach((slot) => ensureMealExists(plan[day][slot], slot, day));
+      });
+      newMeals.forEach((mealName) => ensureMealExists(mealName, guessSlotForMeal(mealName), null));
+    }
+
+    function guessSlotForMeal(mealName) {
+      for (const day of DAYS) {
+        for (const slot of ["Breakfast", "Lunch", "Dinner_Fresh"]) {
+          if (state.currentPlan[day][slot] === mealName) return slot;
+        }
+      }
+      return "Dinner_Fresh";
+    }
+
+    function ensureMealExists(mealName, slot, day) {
+      if (!mealName) return;
+      if (findMealByName(mealName)) return;
+      const inferredType = slot;
+      const newMeal = {
+        id: createId(),
+        meal_name: mealName,
+        meal_type: inferredType,
+        tags: ["custom"],
+        is_quick: inferredType === "Breakfast",
+        is_non_veg: isLikelyNonVeg(mealName),
+        serves_leftover: inferredType !== "Breakfast",
+        frequency: 0,
+        rating: 3,
+        last_cooked: day ? new Date().toISOString() : null
+      };
+      state.mealHistory.unshift(newMeal);
+      saveMealHistory();
+    }
+
+    function updateMealHistoryFromPlan(plan) {
+      const usedMeals = new Set();
+      DAYS.forEach((day) => {
+        SLOTS.forEach((slot) => {
+          const mealName = plan[day][slot];
+          if (!mealName) return;
+          ensureMealExists(mealName, slot, day);
+          usedMeals.add(mealName);
+        });
+      });
+      const now = new Date().toISOString();
+      usedMeals.forEach((mealName) => {
+        const meal = findMealByName(mealName);
+        if (!meal) return;
+        meal.frequency += 1;
+        meal.last_cooked = now;
+      });
+      saveMealHistory();
+    }
+
+    function saveMealHistory() {
+      storageSet(STORAGE_KEYS.mealHistory, state.mealHistory);
+    }
+
+    function inferNonVegDay(plan) {
+      return DAYS.find((day) => {
+        const meal = findMealByName(plan[day]?.Dinner_Fresh);
+        return meal?.is_non_veg;
+      }) || "";
+    }
+
+    function resolveDotClass(slot, mealName, meal) {
+      if (!mealName) return "";
+      return meal?.is_non_veg ? "nonveg" : "veg";
+    }
+
+    function getSlotHighlightClass(day, slot) {
+      const classes = [];
+      if (slot === "Dinner_Fresh" && state.currentPlanMeta?.non_veg_day === day) {
+        classes.push("non-veg-highlight");
+      }
+      return classes.join(" ");
+    }
+
+    function showToast(message) {
+      if (!message || message === "cancelled") return;
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      DOM.toastStack.appendChild(toast);
+      window.setTimeout(() => {
+        toast.remove();
+      }, 4000);
+    }
+
+    async function exportPlanImage() {
+      if (!hasAnyPlanContent(state.currentPlan)) {
+        showToast("Generate a plan before exporting.");
+        return;
+      }
+      const monday = getCurrentWeekMonday();
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      DOM.exportStage.innerHTML = buildExportMarkup(monday, sunday);
+      const node = DOM.exportStage.firstElementChild;
+      const canvas = await html2canvas(node, {
+        backgroundColor: "#fdf9f2",
+        width: 1200,
+        height: 860,
+        scale: 1
+      });
+      const link = document.createElement("a");
+      link.download = `meal-plan-${formatIsoDate(new Date())}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      DOM.exportStage.innerHTML = "";
+    }
+
+    function buildExportMarkup(monday, sunday) {
+      return `
+        <div class="export-card">
+          <div class="export-header">
+            <h3>Weekly Meal Plan</h3>
+            <span>${formatShortDate(monday)} – ${formatShortDate(sunday)}</span>
+          </div>
+          <table class="export-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Breakfast</th>
+                <th>Lunch</th>
+                <th>Dinner Fresh</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DAYS.map((day) => `
+                <tr>
+                  <td class="export-day">${DAY_SHORT[day]}${state.currentPlanMeta?.non_veg_day === day ? " 🍗" : ""}</td>
+                  <td>${escapeHtml(state.currentPlan[day].Breakfast || "—")}</td>
+                  <td>${escapeHtml(state.currentPlan[day].Lunch || "—")}</td>
+                  <td class="${state.currentPlanMeta?.non_veg_day === day ? "export-nonveg" : ""}">${escapeHtml(state.currentPlan[day].Dinner_Fresh || "—")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <div class="export-footer"><span>Generated by Smart Meal Planner</span></div>
+        </div>
+      `;
+    }
+
+    function getCurrentWeekMonday() {
+      const today = new Date();
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const day = date.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      date.setDate(date.getDate() + diff);
+      return date;
+    }
+
+    function formatShortDate(date) {
+      return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short"
+      }).format(date);
+    }
+
+    function formatIsoDate(date) {
+      return new Intl.DateTimeFormat("en-CA").format(date);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function isLikelyNonVeg(mealName) {
+      return /chicken|egg|fish|mutton|keema|prawn/i.test(mealName || "");
+    }
+
+    function cloneSeedMeals() {
+      return JSON.parse(JSON.stringify(SEED_MEALS));
+    }
+
+    function regenerateDayLocally(day, fullWeekPlan, mealHistory, lastWeekPlan) {
+      const generated = generatePlanLocally(mealHistory, lastWeekPlan, day, fullWeekPlan);
+      return generated.week_plan[day];
+    }
+
+    function generatePlanLocally(mealHistory, lastWeekPlan, focusDay, basePlan) {
+      const plan = normalizePlan(basePlan || createEmptyPlan());
+      const nonVegDay = focusDay
+        ? inferNonVegDay(plan) || chooseNonVegDay(mealHistory, lastWeekPlan)
+        : chooseNonVegDay(mealHistory, lastWeekPlan);
+      const inventedMeals = [];
+
+      planDinners(plan, mealHistory, lastWeekPlan, nonVegDay, focusDay, inventedMeals);
+      planLunches(plan, mealHistory, lastWeekPlan, focusDay);
+      planBreakfasts(plan, mealHistory, lastWeekPlan, focusDay);
+
+      return {
+        week_plan: plan,
+        non_veg_day: nonVegDay,
+        leftover_links: [],
+        new_meals_added: inventedMeals,
+        reasoning_summary: "Balanced favourites by rating and recency, with one weekend non-veg dinner and varied breakfasts, lunches, and dinners."
+      };
+    }
+
+    function planBreakfasts(plan, mealHistory, lastWeekPlan, focusDay) {
+      const breakfasts = mealHistory.filter((meal) => meal.meal_type === "Breakfast" && meal.is_quick);
+      const counts = countSlotUsage(plan, "Breakfast", focusDay);
+      DAYS.forEach((day, index) => {
+        if (focusDay && day !== focusDay) return;
+        const lastWeekMeals = index < 3 ? getLastWeekMeals(lastWeekPlan) : new Set();
+        const choice = chooseMeal(breakfasts, {
+          slot: "Breakfast",
+          counts,
+          maxRepeats: 2,
+          forbidden: lastWeekMeals
+        });
+        plan[day].Breakfast = choice?.meal_name || "";
+        if (choice) counts[choice.meal_name] = (counts[choice.meal_name] || 0) + 1;
+      });
+    }
+
+    function planLunches(plan, mealHistory, lastWeekPlan, focusDay) {
+      const lunches = mealHistory.filter((meal) => meal.meal_type === "Lunch");
+      const counts = countSlotUsage(plan, "Lunch", focusDay);
+      DAYS.forEach((day, index) => {
+        if (focusDay && day !== focusDay) return;
+        const sameDayDinner = plan[day].Dinner_Fresh;
+        const lastWeekMeals = index < 3 ? getLastWeekMeals(lastWeekPlan) : new Set();
+        const choice = chooseMeal(lunches, {
+          slot: "Lunch",
+          counts,
+          maxRepeats: 2,
+          forbidden: lastWeekMeals,
+          predicate: (meal) => !(isRotiHeavy(meal.meal_name) && isRotiHeavy(sameDayDinner))
+        });
+        plan[day].Lunch = choice?.meal_name || "";
+        if (choice) counts[choice.meal_name] = (counts[choice.meal_name] || 0) + 1;
+      });
+    }
+
+    function planDinners(plan, mealHistory, lastWeekPlan, nonVegDay, focusDay, inventedMeals) {
+      const vegDinners = mealHistory.filter((meal) => meal.meal_type === "Dinner_Fresh" && !meal.is_non_veg);
+      const nonVegDinners = mealHistory.filter((meal) => meal.meal_type === "Dinner_Fresh" && meal.is_non_veg);
+      const used = new Set(DAYS.map((day) => plan[day].Dinner_Fresh).filter(Boolean));
+      DAYS.forEach((day, index) => {
+        if (focusDay && day !== focusDay) return;
+        const pool = day === nonVegDay ? nonVegDinners : vegDinners;
+        const lunchName = plan[day].Lunch;
+        const lastWeekMeals = index < 3 ? getLastWeekMeals(lastWeekPlan) : new Set();
+        let choice = chooseMeal(pool, {
+          uniqueSet: used,
+          forbidden: lastWeekMeals,
+          predicate: (meal) => !(isRotiHeavy(meal.meal_name) && isRotiHeavy(lunchName))
+        });
+        if (!choice) {
+          choice = makeInventedMeal(day === nonVegDay ? "Dinner_Fresh" : "Dinner_Fresh", day === nonVegDay);
+          inventedMeals.push(choice.meal_name);
+          state.mealHistory.unshift(choice);
+          saveMealHistory();
+        }
+        plan[day].Dinner_Fresh = choice?.meal_name || "";
+        if (choice) used.add(choice.meal_name);
+      });
+    }
+
+    function chooseNonVegDay(mealHistory, lastWeekPlan) {
+      const recentNonVeg = { Saturday: 0, Sunday: 0 };
+      if (lastWeekPlan) {
+        ["Saturday", "Sunday"].forEach((day) => {
+          const meal = findMealInLibrary(lastWeekPlan?.[day]?.Dinner_Fresh, mealHistory);
+          if (meal?.is_non_veg) {
+            recentNonVeg[day] += 1;
+          }
+        });
+      }
+      return recentNonVeg.Sunday < recentNonVeg.Saturday ? "Sunday" : "Saturday";
+    }
+
+    function chooseMeal(pool, options = {}) {
+      const counts = options.counts || {};
+      const forbidden = options.forbidden || new Set();
+      const uniqueSet = options.uniqueSet || null;
+      const predicate = options.predicate || (() => true);
+      const maxRepeats = options.maxRepeats ?? Infinity;
+      const candidates = pool
+        .filter((meal) => !forbidden.has(meal.meal_name))
+        .filter((meal) => (counts[meal.meal_name] || 0) < maxRepeats)
+        .filter((meal) => !uniqueSet || !uniqueSet.has(meal.meal_name))
+        .filter((meal) => !wasCookedRecently(meal))
+        .filter(predicate)
+        .sort(compareMeals);
+      if (candidates.length) return candidates[0];
+      return pool
+        .filter((meal) => !forbidden.has(meal.meal_name))
+        .filter((meal) => (counts[meal.meal_name] || 0) < maxRepeats)
+        .filter((meal) => !uniqueSet || !uniqueSet.has(meal.meal_name))
+        .filter(predicate)
+        .sort(compareMeals)[0] || null;
+    }
+
+    function compareMeals(a, b) {
+      if (b.rating !== a.rating) return b.rating - a.rating;
+      if (b.frequency !== a.frequency) return b.frequency - a.frequency;
+      const aTime = a.last_cooked ? new Date(a.last_cooked).getTime() : 0;
+      const bTime = b.last_cooked ? new Date(b.last_cooked).getTime() : 0;
+      return aTime - bTime;
+    }
+
+    function countSlotUsage(plan, slot, focusDay) {
+      const counts = {};
+      DAYS.forEach((day) => {
+        if (focusDay && day === focusDay) return;
+        const meal = plan[day]?.[slot];
+        if (meal) counts[meal] = (counts[meal] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function getLastWeekMeals(lastWeekPlan) {
+      const meals = new Set();
+      if (!lastWeekPlan) return meals;
+      DAYS.forEach((day) => {
+        SLOTS.forEach((slot) => {
+          const meal = lastWeekPlan?.[day]?.[slot];
+          if (meal) meals.add(meal);
+        });
+      });
+      return meals;
+    }
+
+    function wasCookedRecently(meal) {
+      if (!meal?.last_cooked) return false;
+      const days = (Date.now() - new Date(meal.last_cooked).getTime()) / 86400000;
+      return days < 7;
+    }
+
+    function isRotiHeavy(mealName) {
+      return /roti|paratha|puri/i.test(mealName || "");
+    }
+
+    function makeInventedMeal(mealType, isNonVeg) {
+      const baseName = mealType === "Breakfast"
+        ? "Vegetable Suji Toast"
+        : isNonVeg
+          ? "Home-style Chicken Masala with Rice"
+          : "Lauki Chana Dal with Rice";
+      return {
+        id: createId(),
+        meal_name: baseName,
+        meal_type: mealType,
+        tags: ["custom"],
+        is_quick: mealType === "Breakfast",
+        is_non_veg: isNonVeg,
+        serves_leftover: mealType !== "Breakfast",
+        frequency: 0,
+        rating: 3,
+        last_cooked: null
+      };
+    }
+
+    function findMealInLibrary(mealName, mealHistory) {
+      return mealHistory.find((meal) => meal.meal_name.toLowerCase() === String(mealName || "").toLowerCase());
+    }
+
+    init();
+  </script>
+</body>
+</html>
